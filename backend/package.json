@@ -8,6 +8,9 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "re-embed": "tsx src/modules/scripts/re-embed-chunks.ts",
     "worker": "tsx watch src/workers/worker.ts"
   },
@@ -35,9 +38,11 @@
     "@types/express": "^5.0.6",
     "@types/multer": "^2.3.0",
     "@types/node": "^26.6.3",
+    "@vitest/coverage-v8": "^5.1.2",
     "prisma": "^7.10.0",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "allowScripts": {
     "prisma@7.10.0": true,
