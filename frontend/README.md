@@ -1,75 +1,101 @@
-# React + TypeScript + Vite
+# DocuMind AI — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript + Vite web application for DocuMind AI, providing a split-pane document workspace, real-time SSE streaming RAG chat, and an interactive incident/issue explorer.
 
-Currently, two official plugins are available:
+## Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Framework: React 19, TypeScript
+- Build & Dev Server: Vite 8
+- Styling: Tailwind CSS v4 (`@tailwindcss/vite`)
+- Markdown Rendering: `react-markdown`, `remark-gfm`
+- Testing: Vitest, `jsdom`, `@testing-library/react`, `@vitest/coverage-v8`
+- Linting: ESLint 10 (`typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`)
 
-## React Compiler
+## Implemented Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Document Workspace
 
-## Expanding the ESLint configuration
+- Drag-and-drop and multi-file upload (up to 5 files per batch: `.pdf`, `.md`, `.markdown`, `.txt`, `.log`, `.json`, `.csv`).
+- Live document processing status tracking via Server-Sent Events (`EventSource`).
+- Processed document sidebar with delete confirmation modal (`ConfirmDialog`).
+- Split-pane viewer (side-by-side on desktop, tabbed on mobile) supporting PDFs (`<iframe>` Blob URL), Markdown (`react-markdown` + `remark-gfm`), and plain text/logs/JSON/CSV (`<pre>`).
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Streaming AI Chat & History
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- Real-time SSE token streaming (`POST /api/chat/stream`) handling `metadata`, `token`, `done`, and `error` events.
+- Persistent conversation sidebar (list, load history, start new chat, delete with confirmation).
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### Issue Explorer
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Search and filter controls (client, severity `P1`/`P2`/`P3`, status `OPEN`/`RESOLVED`/`IN_PROGRESS`) with 250ms debounced search.
+- Summary stat cards (`Total Extracted`, `Critical (P1)`, `Active / Open`), paginated table/cards, and an issue detail modal with copyable log snippets and an Open Source Document jump back to the Workspace.
 
+## Project Structure
+
+```text
+frontend/
+├── src/
+│   ├── App.tsx                       # Root shell, navbar, view switcher (workspace / issues)
+│   ├── main.tsx                      # React entrypoint
+│   ├── index.css                     # Tailwind CSS v4 setup
+│   ├── components/
+│   │   └── ConfirmDialog.tsx         # Accessible portal confirmation modal
+│   └── features/
+│       ├── chat/
+│       │   ├── api/chat.api.ts       # SSE streaming + conversation REST API
+│       │   ├── components/           # Chat, ChatInput, ChatMessage, ConversationHistory, NewChatButton
+│       │   ├── hooks/                # useChat, useConversations
+│       │   └── types/chat.types.ts
+│       ├── documents/
+│       │   ├── api/documents.api.ts  # Upload, list, file Blob, delete, SSE status subscription
+│       │   ├── components/           # DocumentSidebar, DocumentUpload, DocumentViewer, DocumentWorkspace
+│       │   ├── hooks/                # useDocuments, useDocumentFile, useDocumentStatus, useDocumentUpload
+│       │   └── types/document.types.ts
+│       └── issues/
+│           ├── api/issues.api.ts     # Paginated/filtered issue API client
+│           ├── components/           # IssueExplorer, IssueFilterBar, IssueTable, IssueDetailModal
+│           ├── hooks/                # useIssues
+│           └── types/issue.types.ts
+├── .env.example
+├── eslint.config.js
+├── tsconfig.json
+├── vite.config.ts
+└── vitest.config.ts
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Local Setup
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### 1. Install Dependencies
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+cd frontend
+npm install
 ```
+
+### 2. Configure Environment Variables
+
+Copy `.env.example` to `.env` and point `VITE_API_URL` to your running backend `/api` base URL:
+
+```env
+VITE_API_URL=http://localhost:3000/api
+```
+
+### 3. Start the Dev Server
+
+```bash
+npm run dev
+```
+
+The app runs at `http://localhost:5173` by default.
+
+## Available Scripts
+
+| Script | Command | Description |
+| --- | --- | --- |
+| `npm run dev` | `vite` | Start Vite dev server (default port `5173`) |
+| `npm run build` | `tsc -b && vite build` | Type-check and build production bundle to `dist/` |
+| `npm run preview` | `vite preview` | Preview the production build locally |
+| `npm run lint` | `eslint .` | Run ESLint across the frontend |
+| `npm test` | `vitest run` | Run Vitest unit tests (`api/` and `hooks/`) |
+| `npm run test:watch` | `vitest` | Run Vitest in watch mode |
+| `npm run test:coverage` | `vitest run --coverage` | Run Vitest with V8 coverage output (`coverage/`) |
