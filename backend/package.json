@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "eval": "tsx src/evals/rag-eval.runner.ts",
     "re-embed": "tsx src/modules/scripts/re-embed-chunks.ts",
     "worker": "tsx watch src/workers/worker.ts"
   },
