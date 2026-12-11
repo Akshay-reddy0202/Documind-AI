@@ -34,7 +34,7 @@ describe("QueryRewriterService", () => {
     vi.restoreAllMocks();
   });
 
-  describe("real Gemini API", () => {
+  describe.skipIf(!process.env.GEMINI_API_KEY)("real Gemini API", () => {
     const service = new QueryRewriterService();
 
     const alphaCorpHistory: ChatHistoryTurn[] = [

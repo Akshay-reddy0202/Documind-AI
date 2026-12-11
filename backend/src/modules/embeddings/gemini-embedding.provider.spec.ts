@@ -33,7 +33,9 @@ describe("GeminiEmbeddingProvider", () => {
     vi.restoreAllMocks();
   });
 
-  describe("EmbeddingProvider contract & live Gemini API", () => {
+  describe.skipIf(!process.env.GEMINI_API_KEY)(
+    "EmbeddingProvider contract & live Gemini API",
+    () => {
     it(
       "implements EmbeddingProvider and generates a finite numeric embedding from gemini-embedding-001",
       async () => {
