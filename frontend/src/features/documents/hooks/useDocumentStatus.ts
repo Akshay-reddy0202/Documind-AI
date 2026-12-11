@@ -21,12 +21,10 @@ export const useDocumentStatus = (
 
   useEffect(() => {
     if (!documentId) {
-      setStatus(null);
       return;
     }
 
     let isActive = true;
-    let intervalId: ReturnType<typeof setInterval> | undefined;
 
     const checkStatus = async () => {
       try {
@@ -46,10 +44,7 @@ export const useDocumentStatus = (
         setStatus(currentStatus);
 
         if (currentStatus === "PROCESSED" || currentStatus === "FAILED") {
-          if (intervalId !== undefined) {
-            clearInterval(intervalId);
-          }
-
+          clearInterval(intervalId);
           onComplete?.();
         }
       } catch (error) {
@@ -59,20 +54,17 @@ export const useDocumentStatus = (
       }
     };
 
-    void checkStatus();
-
-    intervalId = setInterval(() => {
+    const intervalId = setInterval(() => {
       void checkStatus();
     }, POLLING_INTERVAL);
 
+    void checkStatus();
+
     return () => {
       isActive = false;
-
-      if (intervalId !== undefined) {
-        clearInterval(intervalId);
-      }
+      clearInterval(intervalId);
     };
   }, [documentId, onComplete]);
 
-  return { status };
+  return { status: documentId ? status : null };
 };

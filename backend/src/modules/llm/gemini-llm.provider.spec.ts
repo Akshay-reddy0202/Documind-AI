@@ -45,7 +45,7 @@ describe("GeminiLlmProvider", () => {
     vi.restoreAllMocks();
   });
 
-  describe("Real Gemini API", () => {
+  describe.skipIf(!process.env.GEMINI_API_KEY)("Real Gemini API", () => {
     it(
       "implements LlmProvider and generateAnswer returns a non-empty grounded answer",
       async () => {
