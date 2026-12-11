@@ -78,7 +78,7 @@ export const documentWorker = new Worker<DocumentProcessingJob>(
         status: "PROCESSED",
       });
     } catch (error) {
-      if (job.attemptsMade >= (job.opts.attempts ?? 1)) {
+      if (job.attemptsMade + 1 >= (job.opts.attempts ?? 1)) {
         await prisma.document.update({
           where: { id: documentId },
           data: { status: "FAILED" },

@@ -493,7 +493,7 @@ describe("documentWorker", () => {
       });
     });
 
-    it("does not mark FAILED when attemptsMade is 0 and opts.attempts is undefined (defaults to 1)", async () => {
+    it("marks FAILED when attemptsMade is 0 and opts.attempts is undefined (defaults to 1)", async () => {
       const extractError = new Error("Transient read error");
       mockFindUnique.mockResolvedValueOnce({
         id: "doc-1",
@@ -509,8 +509,14 @@ describe("documentWorker", () => {
         processor(createJob({ attemptsMade: 0, opts: {} })),
       ).rejects.toBe(extractError);
 
-      expect(mockDocumentUpdate).toHaveBeenCalledTimes(1);
-      expect(mockPublishDocumentStatus).toHaveBeenCalledTimes(1);
+      expect(mockDocumentUpdate).toHaveBeenNthCalledWith(2, {
+        where: { id: "doc-1" },
+        data: { status: "FAILED" },
+      });
+      expect(mockPublishDocumentStatus).toHaveBeenNthCalledWith(2, {
+        documentId: "doc-1",
+        status: "FAILED",
+      });
     });
 
     it("marks FAILED, publishes FAILED status, and rethrows when attemptsMade reaches opts.attempts on extraction failure", async () => {
