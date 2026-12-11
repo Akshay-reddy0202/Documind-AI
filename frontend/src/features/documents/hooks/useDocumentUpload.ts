@@ -21,9 +21,11 @@ export const useDocumentUpload = (
   const subscriptionsRef = useRef<Map<string, () => void>>(new Map());
 
   useEffect(() => {
+    const subscriptions = subscriptionsRef.current;
+
     return () => {
-      subscriptionsRef.current.forEach((unsubscribe) => unsubscribe());
-      subscriptionsRef.current.clear();
+      subscriptions.forEach((unsubscribe) => unsubscribe());
+      subscriptions.clear();
     };
   }, []);
 
@@ -36,7 +38,7 @@ export const useDocumentUpload = (
 
       // Extract the actual document objects from response.data items
       const newDocs: DocumentSummary[] = response.data
-        .map((item: any) => item.data)
+        .map((item) => item.data)
         .filter((doc): doc is DocumentSummary => Boolean(doc && doc.id));
 
       // Show ONLY these uploaded files in the upload box
